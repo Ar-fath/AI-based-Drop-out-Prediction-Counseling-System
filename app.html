@@ -1,0 +1,1158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>EduGuard – AI Dropout Prediction & Counseling</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet"/>
+<style>
+ :root {
+    --bg: #ffffff;
+    --surface: #f5f5f5;
+    --surface2: #eaeaea;
+    --border: #dcdcdc;
+
+    --accent: #007bff;
+    --accent2: #ff6b6b;
+    --accent3: #f5a623;
+
+    --text: #111111;
+    --muted: #555555;
+
+    --low: #00a86b;
+    --medium: #f5a623;
+    --high: #ff4d4d;
+
+    --card-glow: rgba(0,0,0,0.05);
+}
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+ 
+  /* BACKGROUND */
+  .bg-grid {
+    position: fixed; inset:0; z-index:0;
+    background-image:
+      linear-gradient(rgba(0,212,170,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,212,170,0.03) 1px, transparent 1px);
+    background-size: 48px 48px;
+    pointer-events:none;
+  }
+  .bg-orb {
+    position:fixed; border-radius:50%; filter:blur(100px); pointer-events:none; z-index:0;
+  }
+  .bg-orb-1 { width:500px; height:500px; top:-150px; left:-150px; background:rgba(0,212,170,0.07); }
+  .bg-orb-2 { width:400px; height:400px; bottom:-100px; right:-100px; background:rgba(255,107,107,0.06); }
+ 
+  /* LAYOUT */
+  .wrapper { position:relative; z-index:1; display:flex; min-height:100vh; }
+ 
+  /* SIDEBAR */
+  .sidebar {
+    width: 240px; flex-shrink:0;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    display:flex; flex-direction:column;
+    padding: 28px 0;
+    position: sticky; top:0; height:100vh;
+  }
+  .logo {
+    padding: 0 24px 28px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 20px;
+  }
+  .logo-icon {
+    width:36px; height:36px; border-radius:10px;
+    background: linear-gradient(135deg, var(--accent), #00a882);
+    display:flex; align-items:center; justify-content:center;
+    font-size:18px; margin-bottom:10px;
+  }
+  .logo h1 { font-family:'Syne',sans-serif; font-size:18px; font-weight:800; color:var(--text); }
+  .logo p { font-size:11px; color:var(--muted); margin-top:2px; letter-spacing:0.5px; }
+ 
+  .nav-section { padding: 0 12px; margin-bottom:8px; }
+  .nav-label { font-size:10px; font-weight:600; letter-spacing:1.5px; color:var(--muted); padding: 0 12px; margin-bottom:6px; text-transform:uppercase; }
+  .nav-item {
+    display:flex; align-items:center; gap:10px;
+    padding: 10px 12px; border-radius:8px;
+    font-size:13.5px; font-weight:500; color:var(--muted);
+    cursor:pointer; transition: all 0.2s;
+    margin-bottom:2px;
+  }
+  .nav-item:hover, .nav-item.active {
+    background: var(--card-glow);
+    color: var(--accent);
+  }
+  .nav-item.active { border-left:2px solid var(--accent); border-radius:0 8px 8px 0; }
+  .nav-icon { font-size:16px; width:20px; text-align:center; }
+ 
+  .sidebar-footer {
+    margin-top:auto; padding: 20px 24px 0;
+    border-top: 1px solid var(--border);
+  }
+  .sidebar-avatar {
+    display:flex; align-items:center; gap:10px;
+  }
+  .avatar { width:34px; height:34px; border-radius:50%; background:linear-gradient(135deg,var(--accent),#00a882); display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:700; flex-shrink:0; }
+  .avatar-info p { font-size:13px; font-weight:500; }
+  .avatar-info span { font-size:11px; color:var(--muted); }
+ 
+  /* MAIN */
+  .main { flex:1; overflow-y:auto; }
+ 
+  /* PAGES */
+  .page { display:none; padding: 36px; }
+  .page.active { display:block; animation: fadeIn 0.3s ease; }
+  @keyframes fadeIn { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)} }
+ 
+  /* TOP BAR */
+  .topbar {
+    display:flex; align-items:center; justify-content:space-between;
+    margin-bottom:32px;
+  }
+  .topbar h2 { font-family:'Syne',sans-serif; font-size:26px; font-weight:700; }
+  .topbar p { font-size:13px; color:var(--muted); margin-top:3px; }
+  .topbar-actions { display:flex; gap:10px; }
+  .btn {
+    padding: 9px 18px; border-radius:8px; font-size:13px; font-weight:500;
+    cursor:pointer; border:none; transition: all 0.2s; font-family:inherit;
+  }
+  .btn-primary { background:var(--accent); color:#0b0f1a; }
+  .btn-primary:hover { background:#00bfa0; transform:translateY(-1px); box-shadow:0 4px 16px rgba(0,212,170,0.3); }
+  .btn-outline { background:transparent; color:var(--text); border:1px solid var(--border); }
+  .btn-outline:hover { border-color:var(--accent); color:var(--accent); }
+ 
+  /* STATS GRID */
+  .stats-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin-bottom:28px; }
+  .stat-card {
+    background:var(--surface); border:1px solid var(--border); border-radius:14px;
+    padding:20px; position:relative; overflow:hidden; transition: transform 0.2s;
+  }
+  .stat-card:hover { transform:translateY(-2px); }
+  .stat-card::before {
+    content:''; position:absolute; top:0; left:0; right:0; height:2px;
+    background:var(--card-accent, var(--accent));
+  }
+  .stat-label { font-size:12px; color:var(--muted); margin-bottom:8px; font-weight:500; }
+  .stat-value { font-family:'Syne',sans-serif; font-size:32px; font-weight:700; }
+  .stat-change { font-size:12px; margin-top:6px; }
+  .stat-change.up { color:var(--accent); }
+  .stat-change.down { color:var(--accent2); }
+  .stat-icon { position:absolute; top:18px; right:18px; font-size:20px; opacity:0.4; }
+ 
+  /* CHARTS ROW */
+  .charts-row { display:grid; grid-template-columns:1.6fr 1fr; gap:16px; margin-bottom:28px; }
+  .card {
+    background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:22px;
+  }
+  .card-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:18px; }
+  .card-title { font-family:'Syne',sans-serif; font-size:15px; font-weight:700; }
+  .badge {
+    font-size:11px; padding:3px 10px; border-radius:20px; font-weight:500;
+  }
+  .badge-green { background:rgba(0,212,170,0.1); color:var(--accent); }
+  .badge-red { background:rgba(255,107,107,0.1); color:var(--accent2); }
+  .badge-orange { background:rgba(245,166,35,0.1); color:var(--accent3); }
+ 
+  /* BAR CHART */
+  .bar-chart { display:flex; align-items:flex-end; gap:8px; height:140px; }
+  .bar-group { flex:1; display:flex; flex-direction:column; align-items:center; gap:6px; }
+  .bar-wrap { width:100%; display:flex; align-items:flex-end; justify-content:center; height:110px; gap:4px; }
+  .bar {
+    width:14px; border-radius:4px 4px 0 0;
+    background:linear-gradient(180deg,var(--accent),rgba(0,212,170,0.3));
+    transition: height 0.8s cubic-bezier(0.23,1,0.32,1);
+  }
+  .bar.red { background:linear-gradient(180deg,var(--accent2),rgba(255,107,107,0.3)); }
+  .bar-label { font-size:10px; color:var(--muted); }
+ 
+  /* DONUT CHART */
+  .donut-wrap { display:flex; flex-direction:column; align-items:center; }
+  .donut-svg { transform:rotate(-90deg); }
+  .donut-legend { display:flex; flex-direction:column; gap:8px; width:100%; margin-top:14px; }
+  .legend-item { display:flex; align-items:center; justify-content:space-between; font-size:12px; }
+  .legend-dot { width:8px; height:8px; border-radius:50%; margin-right:8px; flex-shrink:0; }
+ 
+  /* STUDENT TABLE */
+  .table-wrap { overflow:hidden; border-radius:10px; }
+  table { width:100%; border-collapse:collapse; font-size:13px; }
+  thead th {
+    padding:11px 14px; text-align:left; font-size:11px; font-weight:600;
+    color:var(--muted); text-transform:uppercase; letter-spacing:0.5px;
+    background:var(--surface2); border-bottom:1px solid var(--border);
+  }
+  tbody tr { border-bottom:1px solid var(--border); transition:background 0.15s; }
+  tbody tr:last-child { border-bottom:none; }
+  tbody tr:hover { background:var(--surface2); }
+  tbody td { padding:12px 14px; }
+  .risk-badge {
+    display:inline-flex; align-items:center; gap:5px;
+    padding:3px 10px; border-radius:20px; font-size:11px; font-weight:600;
+  }
+  .risk-low { background:rgba(0,212,170,0.1); color:var(--low); }
+  .risk-medium { background:rgba(245,166,35,0.1); color:var(--medium); }
+  .risk-high { background:rgba(255,107,107,0.1); color:var(--high); }
+  .risk-dot { width:6px; height:6px; border-radius:50%; background:currentColor; }
+  .action-btn {
+    padding:5px 12px; border-radius:6px; font-size:12px; cursor:pointer; border:none;
+    font-family:inherit; font-weight:500; transition:all 0.2s;
+  }
+  .action-btn.counsel { background:rgba(0,212,170,0.1); color:var(--accent); }
+  .action-btn.counsel:hover { background:rgba(0,212,170,0.2); }
+  .action-btn.view { background:var(--surface2); color:var(--muted); }
+  .action-btn.view:hover { color:var(--text); }
+ 
+  /* PREDICTION FORM */
+  .form-grid { display:grid; grid-template-columns:1fr 1fr; gap:20px; }
+  .form-group { display:flex; flex-direction:column; gap:7px; }
+  .form-group.full { grid-column:1/-1; }
+  label { font-size:12px; font-weight:600; color:var(--muted); letter-spacing:0.3px; text-transform:uppercase; }
+  input, select, textarea {
+    background:var(--surface2); border:1px solid var(--border); border-radius:8px;
+    color:var(--text); padding:10px 14px; font-size:13.5px; font-family:inherit;
+    transition:border 0.2s; outline:none;
+  }
+  input:focus, select:focus, textarea:focus { border-color:var(--accent); box-shadow:0 0 0 3px rgba(0,212,170,0.08); }
+  select option { background:var(--surface); }
+  .range-group { display:flex; align-items:center; gap:12px; }
+  input[type=range] {
+    flex:1; -webkit-appearance:none; height:4px; border-radius:2px;
+    background:var(--border); padding:0; border:none;
+  }
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance:none; width:16px; height:16px; border-radius:50%;
+    background:var(--accent); cursor:pointer; box-shadow:0 0 6px rgba(0,212,170,0.4);
+  }
+  .range-val { min-width:38px; text-align:right; font-size:13px; font-weight:600; color:var(--accent); }
+ 
+  /* PREDICTION RESULT */
+  .result-box {
+    border-radius:14px; padding:28px; margin-top:24px;
+    border:1px solid var(--border); display:none; animation:fadeIn 0.4s ease;
+  }
+  .result-box.show { display:block; }
+  .result-header { display:flex; align-items:center; gap:16px; margin-bottom:20px; }
+  .result-circle {
+    width:80px; height:80px; border-radius:50%; border:3px solid;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    font-family:'Syne',sans-serif; flex-shrink:0;
+  }
+  .result-circle .pct { font-size:22px; font-weight:800; }
+  .result-circle .lbl { font-size:9px; color:var(--muted); margin-top:-2px; }
+  .result-info h3 { font-family:'Syne',sans-serif; font-size:20px; font-weight:700; margin-bottom:4px; }
+  .result-info p { font-size:13px; color:var(--muted); }
+  .factors-list { display:flex; flex-direction:column; gap:8px; margin-top:16px; }
+  .factor-row { display:flex; align-items:center; gap:10px; font-size:13px; }
+  .factor-bar-wrap { flex:1; background:var(--border); border-radius:3px; height:4px; overflow:hidden; }
+  .factor-bar-fill { height:100%; border-radius:3px; transition:width 1s cubic-bezier(0.23,1,0.32,1); }
+  .factor-name { min-width:140px; color:var(--muted); }
+  .factor-pct { min-width:36px; text-align:right; font-size:12px; font-weight:600; }
+ 
+  /* COUNSELING */
+  .counsel-grid { display:grid; grid-template-columns:1fr 1.4fr; gap:20px; }
+  .student-list { display:flex; flex-direction:column; gap:8px; }
+  .student-card {
+    background:var(--surface2); border:1px solid var(--border); border-radius:10px;
+    padding:14px; cursor:pointer; transition:all 0.2s;
+  }
+  .student-card:hover, .student-card.selected { border-color:var(--accent); background:rgba(0,212,170,0.04); }
+  .sc-top { display:flex; align-items:center; justify-content:space-between; margin-bottom:6px; }
+  .sc-name { font-weight:600; font-size:14px; }
+  .sc-detail { font-size:12px; color:var(--muted); }
+  .chat-box { display:flex; flex-direction:column; height:520px; }
+  .chat-messages {
+    flex:1; overflow-y:auto; display:flex; flex-direction:column; gap:12px;
+    padding-bottom:8px; scrollbar-width:thin; scrollbar-color:var(--border) transparent;
+  }
+  .msg { max-width:75%; display:flex; flex-direction:column; gap:4px; }
+  .msg.ai { align-self:flex-start; }
+  .msg.user { align-self:flex-end; }
+  .msg-bubble {
+    padding:11px 14px; border-radius:12px; font-size:13.5px; line-height:1.55;
+  }
+  .msg.ai .msg-bubble { background:var(--surface2); border-radius:4px 12px 12px 12px; color:var(--text); }
+  .msg.user .msg-bubble { background:linear-gradient(135deg,var(--accent),#00a882); color:#0b0f1a; border-radius:12px 12px 4px 12px; font-weight:500; }
+  .msg-time { font-size:10px; color:var(--muted); }
+  .chat-input-row { display:flex; gap:10px; margin-top:14px; }
+  .chat-input {
+    flex:1; background:var(--surface2); border:1px solid var(--border);
+    border-radius:10px; padding:11px 14px; font-size:13.5px; color:var(--text);
+    font-family:inherit; outline:none; resize:none;
+    transition:border 0.2s;
+  }
+  .chat-input:focus { border-color:var(--accent); }
+  .send-btn {
+    width:42px; height:42px; border-radius:10px; border:none;
+    background:var(--accent); color:#0b0f1a; cursor:pointer; font-size:18px;
+    display:flex; align-items:center; justify-content:center; flex-shrink:0;
+    transition:all 0.2s; align-self:flex-end;
+  }
+  .send-btn:hover { background:#00bfa0; transform:scale(1.05); }
+ 
+  /* ALERTS */
+  .alerts-list { display:flex; flex-direction:column; gap:10px; }
+  .alert-item {
+    background:var(--surface); border:1px solid var(--border); border-radius:12px;
+    padding:16px 18px; display:flex; align-items:flex-start; gap:14px;
+    transition:all 0.2s;
+  }
+  .alert-item:hover { border-color:var(--border); transform:translateX(3px); }
+  .alert-icon { font-size:20px; flex-shrink:0; margin-top:2px; }
+  .alert-body { flex:1; }
+  .alert-title { font-weight:600; font-size:14px; margin-bottom:3px; }
+  .alert-desc { font-size:12.5px; color:var(--muted); line-height:1.5; }
+  .alert-meta { font-size:11px; color:var(--muted); margin-top:6px; }
+  .alert-actions { display:flex; gap:8px; margin-top:10px; }
+ 
+  /* PROGRESS BARS */
+  .progress-section { display:flex; flex-direction:column; gap:12px; }
+  .prog-item { }
+  .prog-header { display:flex; justify-content:space-between; font-size:12.5px; margin-bottom:6px; }
+  .prog-bar { background:var(--border); border-radius:4px; height:6px; overflow:hidden; }
+  .prog-fill { height:100%; border-radius:4px; transition:width 1.2s cubic-bezier(0.23,1,0.32,1); }
+ 
+  /* RESPONSIVE */
+  @media(max-width:1100px) {
+    .stats-grid { grid-template-columns:repeat(2,1fr); }
+    .charts-row { grid-template-columns:1fr; }
+    .counsel-grid { grid-template-columns:1fr; }
+  }
+  @media(max-width:768px) {
+    .sidebar { display:none; }
+    .page { padding:20px; }
+    .form-grid { grid-template-columns:1fr; }
+  }
+ 
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width:5px; height:5px; }
+  ::-webkit-scrollbar-track { background:transparent; }
+  ::-webkit::-webkit-scrollbar-thumb { background:var(--border); border-radius:3px; }
+ 
+  .section-title {
+    font-family:'Syne',sans-serif; font-size:14px; font-weight:700;
+    color:var(--muted); text-transform:uppercase; letter-spacing:1px;
+    margin-bottom:14px;
+  }
+  .separator { height:1px; background:var(--border); margin:24px 0; }
+  .chip {
+    display:inline-flex; align-items:center; gap:5px;
+    background:var(--surface2); border:1px solid var(--border);
+    border-radius:20px; padding:4px 12px; font-size:12px; color:var(--muted);
+  }
+  .trend-arrow { font-size:11px; }
+ 
+  /* TYPING INDICATOR */
+  .typing { display:flex; gap:4px; padding:14px; }
+  .typing span {
+    width:7px; height:7px; border-radius:50%; background:var(--muted);
+    animation: typingBounce 1.2s infinite;
+  }
+  .typing span:nth-child(2) { animation-delay:0.2s; }
+  .typing span:nth-child(3) { animation-delay:0.4s; }
+  @keyframes typingBounce {
+    0%,60%,100% { transform:translateY(0); }
+    30% { transform:translateY(-6px); }
+  }
+</style>
+</head>
+<body>
+<div class="bg-grid"></div>
+<div class="bg-orb bg-orb-1"></div>
+<div class="bg-orb bg-orb-2"></div>
+ 
+<div class="wrapper">
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="logo">
+      <div class="logo-icon">🎓</div>
+      <h1>EduGuard</h1>
+      <p>AI Dropout Prevention</p>
+    </div>
+ 
+    <div class="nav-section">
+      <div class="nav-label">Overview</div>
+      <div class="nav-item active" onclick="showPage('dashboard', this)">
+        <span class="nav-icon">📊</span> Dashboard
+      </div>
+      <div class="nav-item" onclick="showPage('predict', this)">
+        <span class="nav-icon">🤖</span> Predict Risk
+      </div>
+      <div class="nav-item" onclick="showPage('students', this)">
+        <span class="nav-icon">👥</span> Students
+      </div>
+    </div>
+ 
+    <div class="nav-section">
+      <div class="nav-label">Intervention</div>
+      <div class="nav-item" onclick="showPage('counseling', this)">
+        <span class="nav-icon">💬</span> AI Counseling
+      </div>
+      <div class="nav-item" onclick="showPage('alerts', this)">
+        <span class="nav-icon">🔔</span> Alerts
+        <span style="margin-left:auto;background:var(--accent2);color:#fff;font-size:10px;padding:1px 7px;border-radius:10px;">5</span>
+      </div>
+    </div>
+ 
+    <div class="nav-section">
+      <div class="nav-label">Reports</div>
+      <div class="nav-item" onclick="showPage('analytics', this)">
+        <span class="nav-icon">📈</span> Analytics
+      </div>
+    </div>
+ 
+    <div class="sidebar-footer">
+      <div class="sidebar-avatar">
+        <div class="avatar">AC</div>
+        <div class="avatar-info">
+          <p>Admin</p>
+          <span>Counselor</span>
+        </div>
+      </div>
+    </div>
+  </aside>
+ 
+  <!-- MAIN CONTENT -->
+  <main class="main">
+ 
+    <!-- ===== DASHBOARD ===== -->
+    <div class="page active" id="page-dashboard">
+      <div class="topbar">
+        <div>
+          <h2>Dashboard</h2>
+          <p>Academic Year 2024–25 · Last updated today at 10:42 AM</p>
+        </div>
+        <div class="topbar-actions">
+          <button class="btn btn-outline">Export Report</button>
+          <button class="btn btn-primary" onclick="showPage('predict', document.querySelector('[onclick*=predict]'))">+ Run Prediction</button>
+        </div>
+      </div>
+ 
+      <div class="stats-grid">
+        <div class="stat-card" style="--card-accent:var(--accent)">
+          <div class="stat-icon">👥</div>
+          <div class="stat-label">Total Students</div>
+          <div class="stat-value">1,284</div>
+          <div class="stat-change up">↑ 42 from last semester</div>
+        </div>
+        <div class="stat-card" style="--card-accent:var(--accent2)">
+          <div class="stat-icon">⚠️</div>
+          <div class="stat-label">High Risk Students</div>
+          <div class="stat-value" style="color:var(--accent2)">87</div>
+          <div class="stat-change down">↑ 12 this month</div>
+        </div>
+        <div class="stat-card" style="--card-accent:var(--accent3)">
+          <div class="stat-icon">📋</div>
+          <div class="stat-label">Medium Risk</div>
+          <div class="stat-value" style="color:var(--accent3)">213</div>
+          <div class="stat-change">6.7% need review</div>
+        </div>
+        <div class="stat-card" style="--card-accent:#4caf94">
+          <div class="stat-icon">✅</div>
+          <div class="stat-label">Interventions Done</div>
+          <div class="stat-value" style="color:var(--accent)">61</div>
+          <div class="stat-change up">↑ 70% success rate</div>
+        </div>
+      </div>
+ 
+      <div class="charts-row">
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Dropout Risk Trend (Monthly)</span>
+            <span class="badge badge-red">↑ 8% vs last month</span>
+          </div>
+          <div class="bar-chart" id="barChart"></div>
+          <div style="display:flex;gap:16px;margin-top:12px;">
+            <div style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)"><span style="width:10px;height:10px;border-radius:2px;background:var(--accent);display:inline-block"></span>Low Risk</div>
+            <div style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)"><span style="width:10px;height:10px;border-radius:2px;background:var(--accent2);display:inline-block"></span>High Risk</div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Risk Distribution</span>
+            <span class="badge badge-orange">Live</span>
+          </div>
+          <div class="donut-wrap">
+            <svg class="donut-svg" width="130" height="130" viewBox="0 0 130 130">
+              <circle cx="65" cy="65" r="50" fill="none" stroke="var(--border)" stroke-width="18"/>
+              <circle cx="65" cy="65" r="50" fill="none" stroke="var(--accent2)" stroke-width="18"
+                stroke-dasharray="52 262" stroke-dashoffset="0"/>
+              <circle cx="65" cy="65" r="50" fill="none" stroke="var(--accent3)" stroke-width="18"
+                stroke-dasharray="103 262" stroke-dashoffset="-52"/>
+              <circle cx="65" cy="65" r="50" fill="none" stroke="var(--accent)" stroke-width="18"
+                stroke-dasharray="107 262" stroke-dashoffset="-155"/>
+            </svg>
+            <div style="text-align:center;margin-top:-6px">
+              <div style="font-family:Syne;font-size:28px;font-weight:800">6.8%</div>
+              <div style="font-size:12px;color:var(--muted)">dropout rate</div>
+            </div>
+            <div class="donut-legend">
+              <div class="legend-item">
+                <div style="display:flex;align-items:center"><span class="legend-dot" style="background:var(--accent2)"></span>High Risk</div>
+                <span style="font-weight:600">87 <span style="color:var(--muted);font-weight:400">(6.8%)</span></span>
+              </div>
+              <div class="legend-item">
+                <div style="display:flex;align-items:center"><span class="legend-dot" style="background:var(--accent3)"></span>Medium Risk</div>
+                <span style="font-weight:600">213 <span style="color:var(--muted);font-weight:400">(16.6%)</span></span>
+              </div>
+              <div class="legend-item">
+                <div style="display:flex;align-items:center"><span class="legend-dot" style="background:var(--accent)"></span>Low Risk</div>
+                <span style="font-weight:600">984 <span style="color:var(--muted);font-weight:400">(76.6%)</span></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+ 
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Recent High-Risk Students</span>
+          <button class="btn btn-outline" style="padding:6px 14px;font-size:12px" onclick="showPage('students', document.querySelectorAll('.nav-item')[2])">View All</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Student</th><th>Dept</th><th>Sem</th><th>Attendance</th><th>GPA</th><th>Risk</th><th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="dashStudentTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+ 
+    <!-- ===== PREDICT ===== -->
+    <div class="page" id="page-predict">
+      <div class="topbar">
+        <div>
+          <h2>Predict Dropout Risk</h2>
+          <p>Enter student data to get an AI-powered risk assessment</p>
+        </div>
+      </div>
+ 
+      <div class="card">
+        <div class="section-title">Student Information</div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Student Name</label>
+            <input type="text" id="f-name" placeholder="e.g. Arjun Sharma"/>
+          </div>
+          <div class="form-group">
+            <label>Student ID</label>
+            <input type="text" id="f-id" placeholder="e.g. STU-2024-0987"/>
+          </div>
+          <div class="form-group">
+            <label>Department</label>
+            <select id="f-dept">
+              <option value="">Select department</option>
+              <option>Computer Science</option>
+              <option>Mechanical Engineering</option>
+              <option>Civil Engineering</option>
+              <option>Electronics & Communication</option>
+              <option>Business Administration</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Semester</label>
+            <select id="f-sem">
+              <option value="">Select</option>
+              <option>1st</option><option>2nd</option><option>3rd</option>
+              <option>4th</option><option>5th</option><option>6th</option>
+              <option>7th</option><option>8th</option>
+            </select>
+          </div>
+        </div>
+ 
+        <div class="separator"></div>
+        <div class="section-title">Academic & Behavioral Factors</div>
+ 
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Attendance (%)</label>
+            <div class="range-group">
+              <input type="range" id="f-att" min="0" max="100" value="75" oninput="document.getElementById('att-val').textContent=this.value+'%'"/>
+              <span class="range-val" id="att-val">75%</span>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Current GPA (0–10)</label>
+            <div class="range-group">
+              <input type="range" id="f-gpa" min="0" max="100" value="60" oninput="document.getElementById('gpa-val').textContent=(this.value/10).toFixed(1)"/>
+              <span class="range-val" id="gpa-val">6.0</span>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Assignment Submission Rate (%)</label>
+            <div class="range-group">
+              <input type="range" id="f-assign" min="0" max="100" value="70" oninput="document.getElementById('assign-val').textContent=this.value+'%'"/>
+              <span class="range-val" id="assign-val">70%</span>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Backlogs / Failures</label>
+            <select id="f-backlog">
+              <option value="0">None</option>
+              <option value="1">1 subject</option>
+              <option value="2">2 subjects</option>
+              <option value="3">3+ subjects</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Family Income Level</label>
+            <select id="f-income">
+              <option value="high">High</option>
+              <option value="medium">Medium</option>
+              <option value="low">Low / Below Poverty</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Part-time Employment</label>
+            <select id="f-work">
+              <option value="no">No</option>
+              <option value="part">Yes – Part time</option>
+              <option value="full">Yes – Full time</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Mental Health / Stress Level</label>
+            <select id="f-mental">
+              <option value="low">Low – No concerns</option>
+              <option value="medium">Medium – Occasional stress</option>
+              <option value="high">High – Needs attention</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Extracurricular Participation</label>
+            <select id="f-extra">
+              <option value="active">Active</option>
+              <option value="moderate">Moderate</option>
+              <option value="none">None</option>
+            </select>
+          </div>
+          <div class="form-group full">
+            <label>Additional Notes</label>
+            <textarea id="f-notes" rows="3" placeholder="Any observations or context about the student..."></textarea>
+          </div>
+        </div>
+ 
+        <div style="margin-top:24px;display:flex;gap:12px;">
+          <button class="btn btn-primary" onclick="runPrediction()">🤖 Analyze Risk</button>
+          <button class="btn btn-outline" onclick="resetForm()">Reset</button>
+        </div>
+ 
+        <!-- RESULT BOX -->
+        <div class="result-box" id="resultBox">
+          <div class="result-header">
+            <div class="result-circle" id="resultCircle">
+              <span class="pct" id="resultPct">—</span>
+              <span class="lbl">RISK</span>
+            </div>
+            <div class="result-info">
+              <h3 id="resultTitle">—</h3>
+              <p id="resultDesc">—</p>
+              <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap" id="resultChips"></div>
+            </div>
+          </div>
+          <div class="section-title">Key Contributing Factors</div>
+          <div class="factors-list" id="factorsList"></div>
+          <div class="separator"></div>
+          <div class="section-title">Recommended Actions</div>
+          <div id="recommendations" style="display:flex;flex-direction:column;gap:8px;"></div>
+          <div style="margin-top:20px;display:flex;gap:10px;">
+            <button class="btn btn-primary" onclick="showPage('counseling', document.querySelectorAll('.nav-item')[3])">💬 Start Counseling Session</button>
+            <button class="btn btn-outline">📄 Save Report</button>
+          </div>
+        </div>
+      </div>
+    </div>
+ 
+    <!-- ===== STUDENTS ===== -->
+    <div class="page" id="page-students">
+      <div class="topbar">
+        <div>
+          <h2>Student Registry</h2>
+          <p>Manage and monitor all enrolled students</p>
+        </div>
+        <div class="topbar-actions">
+          <input placeholder="🔍  Search student..." style="background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:8px 14px;color:var(--text);font-size:13px;outline:none;width:220px;" oninput="filterStudents(this.value)"/>
+          <select style="background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:8px 12px;color:var(--text);font-size:13px;outline:none;" onchange="filterByRisk(this.value)">
+            <option value="">All Risk Levels</option>
+            <option value="High">High Risk</option>
+            <option value="Medium">Medium Risk</option>
+            <option value="Low">Low Risk</option>
+          </select>
+        </div>
+      </div>
+      <div class="card">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Student</th><th>ID</th><th>Dept</th><th>Sem</th><th>Attendance</th><th>GPA</th><th>Assignments</th><th>Risk Level</th><th>Actions</th></tr>
+            </thead>
+            <tbody id="allStudentsTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+ 
+    <!-- ===== COUNSELING ===== -->
+    <div class="page" id="page-counseling">
+      <div class="topbar">
+        <div>
+          <h2>AI Counseling</h2>
+          <p>Personalized counseling sessions powered by AI</p>
+        </div>
+      </div>
+      <div class="counsel-grid">
+        <div class="card" style="padding:18px;">
+          <div class="card-title" style="margin-bottom:14px;">At-Risk Students</div>
+          <div class="student-list" id="counselStudentList"></div>
+        </div>
+        <div class="card chat-box">
+          <div class="card-header" style="padding-bottom:14px;border-bottom:1px solid var(--border);margin-bottom:14px;margin:-22px -22px 14px;padding:22px 22px 14px;">
+            <div>
+              <div class="card-title" id="chatStudentName">Select a student to begin</div>
+              <div style="font-size:12px;color:var(--muted)" id="chatStudentInfo">AI-powered counseling session</div>
+            </div>
+            <span class="badge badge-green" id="chatStatus">●  Online</span>
+          </div>
+          <div class="chat-messages" id="chatMessages">
+            <div style="flex:1;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:13px;text-align:center;padding:40px;">
+              Select a student from the left to<br/>start an AI counseling session.
+            </div>
+          </div>
+          <div class="chat-input-row">
+            <textarea class="chat-input" id="chatInput" rows="1" placeholder="Type a message or question..."></textarea>
+            <button class="send-btn" onclick="sendMessage()">➤</button>
+          </div>
+        </div>
+      </div>
+    </div>
+ 
+    <!-- ===== ALERTS ===== -->
+    <div class="page" id="page-alerts">
+      <div class="topbar">
+        <div>
+          <h2>Alerts & Notifications</h2>
+          <p>5 active alerts requiring attention</p>
+        </div>
+        <button class="btn btn-outline">Mark All Read</button>
+      </div>
+      <div class="alerts-list" id="alertsList"></div>
+    </div>
+ 
+    <!-- ===== ANALYTICS ===== -->
+    <div class="page" id="page-analytics">
+      <div class="topbar">
+        <div>
+          <h2>Analytics & Reports</h2>
+          <p>Insights on intervention effectiveness and trends</p>
+        </div>
+        <button class="btn btn-outline">Download PDF</button>
+      </div>
+      <div class="charts-row">
+        <div class="card">
+          <div class="card-header"><span class="card-title">Dropout Risk by Department</span></div>
+          <div class="progress-section" id="deptProgress"></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><span class="card-title">Intervention Outcomes</span></div>
+          <div class="progress-section" id="interventionProgress"></div>
+        </div>
+      </div>
+      <div class="card" style="margin-top:16px;">
+        <div class="card-header"><span class="card-title">Top Risk Factors (All Students)</span></div>
+        <div class="factors-list" id="globalFactors"></div>
+      </div>
+    </div>
+ 
+  </main>
+</div>
+ 
+<script>
+// ================= DATA =================
+const students = [
+  { id:'STU-001', name:'Meera Krishnan', dept:'Computer Science', sem:'5th', att:42, gpa:4.8, assign:38, risk:'High', mental:'high', income:'low' },
+  { id:'STU-002', name:'Arjun Patel', dept:'Mechanical Engg', sem:'3rd', att:55, gpa:5.5, assign:50, risk:'High', mental:'medium', income:'low' },
+  { id:'STU-003', name:'Priya Nair', dept:'Civil Engg', sem:'6th', att:68, gpa:6.2, assign:65, risk:'Medium', mental:'medium', income:'medium' },
+  { id:'STU-004', name:'Rohit Sharma', dept:'ECE', sem:'4th', att:72, gpa:6.8, assign:70, risk:'Medium', mental:'low', income:'medium' },
+  { id:'STU-005', name:'Anjali Singh', dept:'Business Admin', sem:'2nd', att:48, gpa:5.1, assign:45, risk:'High', mental:'high', income:'low' },
+  { id:'STU-006', name:'Vikram Reddy', dept:'Computer Science', sem:'7th', att:85, gpa:8.2, assign:90, risk:'Low', mental:'low', income:'high' },
+  { id:'STU-007', name:'Deepika Raj', dept:'Mechanical Engg', sem:'5th', att:62, gpa:6.0, assign:58, risk:'Medium', mental:'medium', income:'medium' },
+  { id:'STU-008', name:'Karan Mehta', dept:'Civil Engg', sem:'1st', att:40, gpa:4.2, assign:35, risk:'High', mental:'high', income:'low' },
+];
+ 
+const months = ['Jul','Aug','Sep','Oct','Nov','Dec','Jan','Feb','Mar'];
+const lowData = [12,14,11,15,13,16,14,18,20];
+const highData = [5,6,8,7,9,10,12,11,14];
+ 
+let currentStudent = null;
+let chatHistory = [];
+ 
+// ================= NAVIGATION =================
+function showPage(id, el) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  if (el) el.classList.add('active');
+}
+ 
+// ================= BAR CHART =================
+function buildBarChart() {
+  const container = document.getElementById('barChart');
+  container.innerHTML = '';
+  months.forEach((m, i) => {
+    const maxH = 100;
+    const lh = Math.round((lowData[i] / 25) * maxH);
+    const hh = Math.round((highData[i] / 25) * maxH);
+    container.innerHTML += `
+      <div class="bar-group">
+        <div class="bar-wrap">
+          <div class="bar" style="height:${lh}px"></div>
+          <div class="bar red" style="height:${hh}px"></div>
+        </div>
+        <div class="bar-label">${m}</div>
+      </div>`;
+  });
+}
+ 
+// ================= STUDENT TABLES =================
+function riskBadge(r) {
+  const cls = r === 'High' ? 'risk-high' : r === 'Medium' ? 'risk-medium' : 'risk-low';
+  return `<span class="risk-badge ${cls}"><span class="risk-dot"></span>${r}</span>`;
+}
+ 
+function buildDashTable() {
+  const t = document.getElementById('dashStudentTable');
+  const high = students.filter(s => s.risk === 'High').slice(0, 5);
+  t.innerHTML = high.map(s => `
+    <tr>
+      <td><strong>${s.name}</strong></td>
+      <td style="color:var(--muted)">${s.dept}</td>
+      <td>${s.sem}</td>
+      <td style="color:${s.att<50?'var(--accent2)':'var(--accent3)'}">${s.att}%</td>
+      <td style="color:${s.gpa<5?'var(--accent2)':'var(--text)'}">${s.gpa}</td>
+      <td>${riskBadge(s.risk)}</td>
+      <td style="display:flex;gap:6px;padding-top:10px">
+        <button class="action-btn counsel" onclick="openCounsel('${s.name}')">Counsel</button>
+        <button class="action-btn view">View</button>
+      </td>
+    </tr>`).join('');
+}
+ 
+let filteredStudents = [...students];
+function buildAllTable(list) {
+  const t = document.getElementById('allStudentsTable');
+  t.innerHTML = (list || filteredStudents).map(s => `
+    <tr>
+      <td><strong>${s.name}</strong></td>
+      <td style="color:var(--muted);font-size:12px">${s.id}</td>
+      <td style="color:var(--muted)">${s.dept}</td>
+      <td>${s.sem}</td>
+      <td style="color:${s.att<50?'var(--accent2)':s.att<70?'var(--accent3)':'var(--accent)'}">${s.att}%</td>
+      <td>${s.gpa}</td>
+      <td>${s.assign}%</td>
+      <td>${riskBadge(s.risk)}</td>
+      <td style="display:flex;gap:6px;padding-top:10px">
+        <button class="action-btn counsel" onclick="openCounsel('${s.name}')">Counsel</button>
+      </td>
+    </tr>`).join('');
+}
+function filterStudents(q) {
+  filteredStudents = students.filter(s => s.name.toLowerCase().includes(q.toLowerCase()) || s.id.includes(q));
+  buildAllTable(filteredStudents);
+}
+function filterByRisk(r) {
+  filteredStudents = r ? students.filter(s => s.risk === r) : [...students];
+  buildAllTable(filteredStudents);
+}
+ 
+// ================= PREDICTION =================
+function runPrediction() {
+  const att = parseInt(document.getElementById('f-att').value);
+  const gpa = parseInt(document.getElementById('f-gpa').value) / 10;
+  const assign = parseInt(document.getElementById('f-assign').value);
+  const backlog = parseInt(document.getElementById('f-backlog').value);
+  const income = document.getElementById('f-income').value;
+  const work = document.getElementById('f-work').value;
+  const mental = document.getElementById('f-mental').value;
+  const extra = document.getElementById('f-extra').value;
+  const name = document.getElementById('f-name').value || 'Student';
+ 
+  // Score model
+  let score = 0;
+  if (att < 50) score += 30; else if (att < 70) score += 15; else score += 0;
+  if (gpa < 4) score += 30; else if (gpa < 6) score += 15; else score += 0;
+  if (assign < 50) score += 15; else if (assign < 70) score += 7;
+  score += backlog * 8;
+  if (income === 'low') score += 12; else if (income === 'medium') score += 4;
+  if (work === 'full') score += 10; else if (work === 'part') score += 4;
+  if (mental === 'high') score += 12; else if (mental === 'medium') score += 5;
+  if (extra === 'none') score += 5;
+  score = Math.min(score, 98);
+ 
+  const level = score >= 60 ? 'High' : score >= 35 ? 'Medium' : 'Low';
+  const color = level === 'High' ? 'var(--accent2)' : level === 'Medium' ? 'var(--accent3)' : 'var(--accent)';
+ 
+  const box = document.getElementById('resultBox');
+  document.getElementById('resultPct').textContent = score + '%';
+  document.getElementById('resultCircle').style.borderColor = color;
+  document.getElementById('resultCircle').style.color = color;
+  document.getElementById('resultTitle').textContent = level + ' Dropout Risk – ' + name;
+  document.getElementById('resultDesc').textContent = level === 'High'
+    ? 'Immediate intervention required. Multiple critical risk factors detected.'
+    : level === 'Medium'
+    ? 'Monitoring recommended. Some concerning indicators present.'
+    : 'Student appears stable. Continue periodic check-ins.';
+ 
+  // Chips
+  const chips = [];
+  if (att < 70) chips.push({label: att+'% Attendance', c:'var(--accent2)'});
+  if (gpa < 6) chips.push({label: 'GPA '+gpa.toFixed(1), c:'var(--accent3)'});
+  if (backlog > 0) chips.push({label: backlog+' Backlog(s)', c:'var(--accent2)'});
+  if (mental === 'high') chips.push({label: 'Mental Health Alert', c:'var(--accent2)'});
+  document.getElementById('resultChips').innerHTML = chips.map(c =>
+    `<span class="chip" style="border-color:${c.c};color:${c.c}">${c.label}</span>`).join('');
+ 
+  // Factors
+  const factors = [
+    { name: 'Attendance', pct: Math.round(100 - att), color: att < 50 ? 'var(--accent2)' : 'var(--accent3)' },
+    { name: 'Academic Performance', pct: Math.round((10 - gpa) * 9), color: gpa < 5 ? 'var(--accent2)' : 'var(--accent3)' },
+    { name: 'Assignment Completion', pct: Math.round(100 - assign), color: assign < 50 ? 'var(--accent2)' : 'var(--accent)' },
+    { name: 'Financial Stress', pct: income === 'low' ? 75 : income === 'medium' ? 40 : 10, color: 'var(--accent3)' },
+    { name: 'Mental Health Stress', pct: mental === 'high' ? 80 : mental === 'medium' ? 45 : 10, color: mental === 'high' ? 'var(--accent2)' : 'var(--accent)' },
+  ];
+  document.getElementById('factorsList').innerHTML = factors.map(f => `
+    <div class="factor-row">
+      <span class="factor-name">${f.name}</span>
+      <div class="factor-bar-wrap"><div class="factor-bar-fill" style="width:0%;background:${f.color}" data-w="${f.pct}%"></div></div>
+      <span class="factor-pct" style="color:${f.color}">${f.pct}%</span>
+    </div>`).join('');
+ 
+  setTimeout(() => {
+    document.querySelectorAll('.factor-bar-fill').forEach(el => {
+      el.style.width = el.dataset.w;
+    });
+  }, 100);
+ 
+  // Recommendations
+  const recs = [];
+  if (att < 70) recs.push({ icon:'📅', text:'Schedule attendance improvement plan with weekly check-ins' });
+  if (gpa < 6) recs.push({ icon:'📚', text:'Enroll in peer tutoring or remedial academic support program' });
+  if (mental === 'high') recs.push({ icon:'🧠', text:'Refer to student counseling services for mental health support' });
+  if (income === 'low') recs.push({ icon:'💰', text:'Connect with financial aid office for scholarships and support' });
+  if (backlog > 1) recs.push({ icon:'⚠️', text:'Create a subject-wise remedial plan to clear pending backlogs' });
+  if (recs.length === 0) recs.push({ icon:'✅', text:'Regular monitoring is sufficient. Schedule quarterly review.' });
+ 
+  document.getElementById('recommendations').innerHTML = recs.map(r =>
+    `<div style="display:flex;align-items:flex-start;gap:10px;padding:10px 14px;background:var(--surface2);border-radius:8px;font-size:13px">
+      <span style="font-size:16px">${r.icon}</span><span>${r.text}</span>
+    </div>`).join('');
+ 
+  box.classList.add('show');
+  box.scrollIntoView({ behavior:'smooth', block:'nearest' });
+}
+ 
+function resetForm() {
+  document.getElementById('resultBox').classList.remove('show');
+  document.getElementById('f-name').value = '';
+  document.getElementById('f-att').value = 75;
+  document.getElementById('att-val').textContent = '75%';
+  document.getElementById('f-gpa').value = 60;
+  document.getElementById('gpa-val').textContent = '6.0';
+  document.getElementById('f-assign').value = 70;
+  document.getElementById('assign-val').textContent = '70%';
+}
+ 
+// ================= COUNSELING =================
+function buildCounselList() {
+  const list = document.getElementById('counselStudentList');
+  const at = students.filter(s => s.risk !== 'Low');
+  list.innerHTML = at.map(s => `
+    <div class="student-card" onclick="selectStudent('${s.name}')">
+      <div class="sc-top">
+        <span class="sc-name">${s.name}</span>
+        ${riskBadge(s.risk)}
+      </div>
+      <div class="sc-detail">${s.dept} · Sem ${s.sem} · Att: ${s.att}%</div>
+    </div>`).join('');
+}
+ 
+function selectStudent(name) {
+  currentStudent = students.find(s => s.name === name);
+  document.querySelectorAll('.student-card').forEach(c => c.classList.remove('selected'));
+  event.currentTarget.classList.add('selected');
+  document.getElementById('chatStudentName').textContent = name;
+  document.getElementById('chatStudentInfo').textContent =
+    currentStudent.dept + ' · ' + currentStudent.risk + ' Risk · Attendance: ' + currentStudent.att + '%';
+ 
+  chatHistory = [];
+  const msgs = document.getElementById('chatMessages');
+  msgs.innerHTML = '';
+ 
+  const aiIntro = `Hello! I'm your AI counselor. I've reviewed ${name}'s academic profile — I see some areas that need attention including attendance (${currentStudent.att}%) and GPA (${currentStudent.gpa}). I'm here to help. What would you like to discuss today?`;
+  addMessage('ai', aiIntro);
+  chatHistory.push({ role:'user', content: `You are an empathetic AI academic counselor. Student: ${name}, Dept: ${currentStudent.dept}, Attendance: ${currentStudent.att}%, GPA: ${currentStudent.gpa}, Risk: ${currentStudent.risk}. Provide supportive, actionable guidance.` });
+  chatHistory.push({ role:'assistant', content: aiIntro });
+}
+ 
+function openCounsel(name) {
+  showPage('counseling', document.querySelectorAll('.nav-item')[3]);
+  setTimeout(() => {
+    const card = [...document.querySelectorAll('.student-card')].find(c => c.textContent.includes(name));
+    if (card) { card.click(); }
+  }, 100);
+}
+ 
+function addMessage(type, text) {
+  const msgs = document.getElementById('chatMessages');
+  const time = new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
+  msgs.innerHTML += `
+    <div class="msg ${type}">
+      <div class="msg-bubble">${text}</div>
+      <div class="msg-time">${type === 'ai' ? '🤖 AI Counselor' : 'You'} · ${time}</div>
+    </div>`;
+  msgs.scrollTop = msgs.scrollHeight;
+}
+ 
+function addTyping() {
+  const msgs = document.getElementById('chatMessages');
+  msgs.innerHTML += `<div class="msg ai" id="typingMsg"><div class="msg-bubble" style="padding:8px 14px"><div class="typing"><span></span><span></span><span></span></div></div></div>`;
+  msgs.scrollTop = msgs.scrollHeight;
+}
+ 
+async function sendMessage() {
+  const input = document.getElementById('chatInput');
+  const text = input.value.trim();
+  if (!text || !currentStudent) return;
+  input.value = '';
+ 
+  addMessage('user', text);
+  chatHistory.push({ role:'user', content: text });
+ 
+  addTyping();
+ 
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method:'POST',
+      headers:{ 'Content-Type':'application/json' },
+      body: JSON.stringify({
+        model:'claude-sonnet-4-20250514',
+        max_tokens:400,
+        system:`You are EduGuard AI, an empathetic and professional academic counselor. You help at-risk students with dropout prevention. Be warm, concise (2-3 sentences), and actionable. Student: ${currentStudent.name}, Risk: ${currentStudent.risk}, Attendance: ${currentStudent.att}%, GPA: ${currentStudent.gpa}.`,
+        messages: chatHistory.slice(-10)
+      })
+    });
+    const data = await res.json();
+    document.getElementById('typingMsg')?.remove();
+    const reply = data.content?.[0]?.text || "I'm here to support you. Can you tell me more about what's been challenging lately?";
+    addMessage('ai', reply);
+    chatHistory.push({ role:'assistant', content: reply });
+  } catch {
+    document.getElementById('typingMsg')?.remove();
+    const fallbacks = [
+      "I understand you're going through a tough time. Let's work through this together step by step.",
+      "Your attendance has been a concern. Have you faced any specific challenges coming to class?",
+      "I'm here to help. Let's create a personalized plan to get you back on track.",
+    ];
+    const reply = fallbacks[Math.floor(Math.random() * fallbacks.length)];
+    addMessage('ai', reply);
+  }
+}
+ 
+document.getElementById('chatInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+});
+ 
+// ================= ALERTS =================
+const alertsData = [
+  { icon:'🚨', title:'Critical: Meera Krishnan – Attendance dropped to 42%', desc:'Attendance fell below critical threshold (50%) this week. No assignment submissions in the past 2 weeks. Immediate intervention required.', meta:'2 hours ago · Computer Science · Semester 5', level:'high' },
+  { icon:'⚠️', title:'Warning: Karan Mehta – Multiple backlogs detected', desc:'Student has failed 3 subjects this semester. GPA dropped from 6.1 to 4.2 in the past month. Counseling session recommended.', meta:'5 hours ago · Civil Engineering · Semester 1', level:'high' },
+  { icon:'⚠️', title:'Alert: Anjali Singh – Financial stress indicators', desc:'Student requested fee waiver and mentioned part-time work affecting academics. Attendance at 48%. Financial aid referral may be needed.', meta:'Yesterday · Business Admin · Semester 2', level:'medium' },
+  { icon:'📋', title:'Review: Priya Nair – Gradual attendance decline', desc:'Attendance has declined from 78% to 68% over the past 6 weeks. Pattern suggests early risk. Proactive check-in recommended.', meta:'2 days ago · Civil Engineering · Semester 6', level:'medium' },
+  { icon:'ℹ️', title:'Info: Deepika Raj – Missed counseling appointment', desc:'Student missed the scheduled counseling session on Monday. Please reschedule to maintain intervention plan continuity.', meta:'3 days ago · Mechanical Engineering · Semester 5', level:'low' },
+];
+ 
+function buildAlerts() {
+  document.getElementById('alertsList').innerHTML = alertsData.map(a => `
+    <div class="alert-item">
+      <div class="alert-icon">${a.icon}</div>
+      <div class="alert-body">
+        <div class="alert-title">${a.title}</div>
+        <div class="alert-desc">${a.desc}</div>
+        <div class="alert-meta">${a.meta}</div>
+        <div class="alert-actions">
+          <button class="action-btn counsel">Take Action</button>
+          <button class="action-btn view">Dismiss</button>
+        </div>
+      </div>
+      <span class="badge ${a.level==='high'?'badge-red':a.level==='medium'?'badge-orange':'badge-green'}">${a.level.charAt(0).toUpperCase()+a.level.slice(1)}</span>
+    </div>`).join('');
+}
+ 
+// ================= ANALYTICS =================
+function buildAnalytics() {
+  const depts = [
+    { name:'Business Admin', pct:18, color:'var(--accent2)' },
+    { name:'Civil Engineering', pct:14, color:'var(--accent3)' },
+    { name:'Mechanical Engg', pct:12, color:'var(--accent3)' },
+    { name:'ECE', pct:9, color:'var(--accent)' },
+    { name:'Computer Science', pct:7, color:'var(--accent)' },
+  ];
+  document.getElementById('deptProgress').innerHTML = depts.map(d => `
+    <div class="prog-item">
+      <div class="prog-header"><span>${d.name}</span><span style="font-weight:600;color:${d.color}">${d.pct}%</span></div>
+      <div class="prog-bar"><div class="prog-fill" style="width:0%;background:${d.color}" data-w="${d.pct}%"></div></div>
+    </div>`).join('');
+ 
+  const interventions = [
+    { name:'Academic Support', pct:82, color:'var(--accent)' },
+    { name:'Financial Aid', pct:74, color:'var(--accent)' },
+    { name:'Mental Health Referral', pct:68, color:'var(--accent3)' },
+    { name:'Attendance Plan', pct:61, color:'var(--accent3)' },
+    { name:'Family Counseling', pct:55, color:'var(--accent2)' },
+  ];
+  document.getElementById('interventionProgress').innerHTML = interventions.map(i => `
+    <div class="prog-item">
+      <div class="prog-header"><span>${i.name}</span><span style="font-weight:600;color:${i.color}">${i.pct}% success</span></div>
+      <div class="prog-bar"><div class="prog-fill" style="width:0%;background:${i.color}" data-w="${i.pct}%"></div></div>
+    </div>`).join('');
+ 
+  const gFactors = [
+    { name:'Low Attendance (<60%)', pct:78, color:'var(--accent2)' },
+    { name:'Low GPA (<5.0)', pct:71, color:'var(--accent2)' },
+    { name:'Financial Stress', pct:64, color:'var(--accent3)' },
+    { name:'Mental Health Issues', pct:58, color:'var(--accent3)' },
+    { name:'Part-time Employment', pct:42, color:'var(--accent)' },
+    { name:'Academic Backlogs', pct:67, color:'var(--accent2)' },
+  ];
+  document.getElementById('globalFactors').innerHTML = gFactors.map(f => `
+    <div class="factor-row">
+      <span class="factor-name">${f.name}</span>
+      <div class="factor-bar-wrap"><div class="factor-bar-fill" style="width:0%;background:${f.color}" data-w="${f.pct}%"></div></div>
+      <span class="factor-pct" style="color:${f.color}">${f.pct}%</span>
+    </div>`).join('');
+ 
+  setTimeout(() => {
+    document.querySelectorAll('.prog-fill, .factor-bar-fill').forEach(el => {
+      el.style.width = el.dataset.w;
+    });
+  }, 200);
+}
+ 
+// ================= INIT =================
+buildBarChart();
+buildDashTable();
+buildAllTable();
+buildCounselList();
+buildAlerts();
+buildAnalytics();
+</script>
+</body>
+</html>
